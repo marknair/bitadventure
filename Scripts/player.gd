@@ -1,4 +1,5 @@
 extends CharacterBody2D
+@onready var animations = $AnimatedSprite2D
 
 
 const SPEED = 300.0
@@ -24,6 +25,9 @@ func _physics_process(delta: float) -> void:
 	
 	#Slide down the wall
 	wall_slide(delta)
+	
+	#Animations
+	animate()
 	
 	# Move the character and handle the collisons with the environment
 	move_and_slide()
@@ -75,7 +79,44 @@ func wall_slide(delta):
 	if is_wall_sliding:
 		velocity.y = min(velocity.y, FRICTION)
 	
+	# Handle animations
+func animate():
+	# Stationary Player
+	if velocity.x and velocity.y == 0:
+		animations.play("idle")
+		
+	# Player moves right
+	elif velocity.x >= 0 and velocity.y == 0:
+		animations.play("run")
+		animations.flip_h = false
+		
+	# Player moves left
+	elif velocity.x <= 0 and velocity.y == 0:
+		animations.play("run")
+		animations.flip_h = true
+		
+	# Player is falling
+	elif velocity.y > 0 and !is_wall_sliding:
+		animations.play("fall")
+		
+	# Player's first jump
+	elif velocity.y < 0 and jump_count == 0:
+		animations.play("jump")
+		
+	# Player's double-jump
+	elif !is_on_floor() and jump_count > 1 and !is_wall_sliding:
+		animations.play("double_jump")
 	
+	# Player is sliding on the left wall
+	elif is_wall_sliding and Input.is_action_pressed("ui_left"):
+		animations.flip_h = true
+		animations.play("wall_slide")
+		
+	# Player is sliding on the right wall
+	elif is_wall_sliding and Input.is_action_pressed("ui_right"):
+		animations.flip_h = false
+		animations.play("wall_slide")
+		
 	
 	
 	
